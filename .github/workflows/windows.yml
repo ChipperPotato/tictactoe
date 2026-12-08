@@ -1,0 +1,17 @@
+name: windows-build
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.3   # match whatever `ocaml -version` says locally
+      - run: opam install . --deps-only
+      - run: opam exec -- dune build --profile release bin/main.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tictactoe-windows
+          path: _build/default/bin/main.exe
