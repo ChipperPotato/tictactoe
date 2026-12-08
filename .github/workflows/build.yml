@@ -1,9 +1,17 @@
-name: windows-build
+name: build
 on: [push, workflow_dispatch]
 
 jobs:
   build:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+          - os: macos-latest
+            name: macos-arm64
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: ocaml/setup-ocaml@v3
@@ -13,5 +21,5 @@ jobs:
       - run: opam exec -- dune build --profile release bin/main.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: tictactoe-windows
+          name: tictactoe-${{ matrix.name }}
           path: _build/default/bin/main.exe
